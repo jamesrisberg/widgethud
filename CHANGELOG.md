@@ -6,6 +6,8 @@ All notable changes to widgetHUD are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-16
+
 ### Added
 - Command for MacHUD's search bar and Shortcuts page: Refresh Weather (`refresh`).
 
