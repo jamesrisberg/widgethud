@@ -29,6 +29,8 @@ enum AppEnvironment {
 
     static func socketName(default name: String) -> String { nonEmpty("WIDGETHUD_SOCKET") ?? name }
 
+    static var hotKeysEnabled: Bool { environment["WIDGETHUD_NO_HOTKEYS"] == nil }
+
     static var sampleData: Bool { nonEmpty("WIDGETHUD_SAMPLE_DATA").map { $0 != "0" } ?? false }
 
     private static func nonEmpty(_ key: String) -> String? {

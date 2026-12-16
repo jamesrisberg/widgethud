@@ -10,8 +10,9 @@ widgetHUD adds or does differently.
 
 - Manifest: `Sources/widgetHUD/Resources/machud.json`: app `xyz.machud.widgethud`, socket
   `widgethud`, icon `square.grid.2x2`, two panels, all `kind: widget` and none in the dock
-  (`HUDManifest.dockPanels` is empty). The app's settings schema is `settings.json`, named by
-  the first panel.
+  (`HUDManifest.dockPanels` is empty), plus `commands` (`refresh` to refresh weather widgets; no
+  default shortcuts). The app's settings schema is `settings.json`, named by
+  the first panel. `HUDCommandHotKeys` is attached so `hello` and `state` report `hotkeys`.
 
   | Type | Symbol | Sizes | Default | `multiple` | `refresh` (s) | Instance schema |
   |---|---|---|---|---|---|---|

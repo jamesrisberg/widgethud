@@ -26,6 +26,7 @@
       "title": "Weather",
       "symbol": "cloud.sun",
       "kind": "widget",
+      "verbs": ["refresh"],
       "widget": {
         "sizes": [
           "small",
@@ -37,6 +38,15 @@
         "refresh": 900,
         "settingsSchema": "weather.widget.json"
       }
+    }
+  ],
+  "commands": [
+    {
+      "id": "refresh",
+      "title": "Refresh Weather",
+      "help": "Fetch the latest weather forecast for every weather widget.",
+      "action": "refresh",
+      "keywords": ["weather", "forecast", "update"]
     }
   ]
 }

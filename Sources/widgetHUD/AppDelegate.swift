@@ -38,6 +38,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         // <home>/menubar.json, so it follows WIDGETHUD_HOME.
         control.router.menuProvider = { [weak self] in self?.statusItem.menu }
         HUDStatusItemPolicy.attach(statusItem, appID: control.manifest.id, store: .home(AppEnvironment.baseDirectory))
+        // Shortcuts are the manifest's `commands`. MacHUD hosts them while running; widgetHUD
+        // declares no default chords, and attaching here reports `hotkeys` in `hello` / `state`.
+        HUDCommandHotKeys.attach(HUDCommandRunner(router: control.router), enabled: AppEnvironment.hotKeysEnabled)
     }
 
     func applicationWillTerminate(_ notification: Notification) {

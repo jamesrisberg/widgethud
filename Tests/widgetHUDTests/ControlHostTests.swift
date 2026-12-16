@@ -131,4 +131,43 @@ final class ControlHostTests: XCTestCase {
         XCTAssertEqual((places["best"] as? [String: Any])?["name"] as? String, "Bergen, Norway")
         XCTAssertEqual((call("action", ["name": "nope"])["error"] as? String)?.hasPrefix("unknown action nope"), true)
     }
+
+    func testCommandHotKeysMatchesManifestAndReportsInHello() throws {
+        var chords: [HUDHotKey] = []
+        var nextID: UInt32 = 1
+        let registrar = HUDCommandHotKeys.Registrar(
+            register: { chord, _, _ in
+                chords.append(chord)
+                defer { nextID += 1 }
+                return nextID
+            },
+            unregister: { _ in }
+        )
+        let hostURL = FileManager.default.temporaryDirectory.appendingPathComponent("widgethud-host-\(UUID().uuidString).json")
+        defer { try? FileManager.default.removeItem(at: hostURL) }
+
+        let hotKeys = HUDCommandHotKeys(runner: HUDCommandRunner(router: host.router),
+                                        enabled: true, hostURL: hostURL,
+                                        isAlive: { _ in true }, registrar: registrar)
+        host.router.commandHotKeys = hotKeys
+        hotKeys.start()
+        defer { hotKeys.stop() }
+
+        let expectedChords = ControlHost.builtinManifest.usableCommands.compactMap { $0.hotkey?.canonical }
+        XCTAssertEqual(chords.map(\.canonical), expectedChords)
+        XCTAssertTrue(chords.isEmpty)
+
+        let hello = call("hello")
+        let state = try XCTUnwrap(HUDCommandHotKeys.State(reply: hello))
+        XCTAssertEqual(state.registered, [])
+        XCTAssertTrue(state.enabled)
+        XCTAssertFalse(state.hosted)
+
+        try HUDMenuHost(pid: getpid() + 1, bundleID: "com.jrisberg.machud", hostsMenus: true, hostsHotkeys: true)
+            .write(to: hostURL)
+        hotKeys.evaluate()
+        let hostedState = try XCTUnwrap(HUDCommandHotKeys.State(reply: call("hello")))
+        XCTAssertTrue(hostedState.hosted)
+        XCTAssertTrue(hostedState.hasReleased)
+    }
 }

@@ -6,6 +6,12 @@ All notable changes to widgetHUD are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- Command for MacHUD's search bar and Shortcuts page: Refresh Weather (`refresh`).
+
+### Changed
+- Adopted HUDKit contract 0.6 command metadata and shortcut handoff reporting (`HUDCommandHotKeys`).
+
 ## [0.3.3] - 2026-11-14
 
 ### Changed

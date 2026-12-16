@@ -16,10 +16,14 @@ final class ControlHost: HUDPanelHost {
         HUDManifest.Panel(id: "clock", title: "Clock", symbol: "clock", settingsSchema: "settings.json", kind: .widget,
                           widget: HUDWidgetSpec(sizes: [.small, .medium], defaultSize: .small, multiple: true, refresh: 1,
                                                 settingsSchema: "clock.widget.json")),
-        HUDManifest.Panel(id: "weather", title: "Weather", symbol: "cloud.sun", kind: .widget,
+        HUDManifest.Panel(id: "weather", title: "Weather", symbol: "cloud.sun", verbs: ["refresh"], kind: .widget,
                           widget: HUDWidgetSpec(sizes: [.small, .medium, .large], defaultSize: .small, multiple: true, refresh: 900,
                                                 settingsSchema: "weather.widget.json")),
-    ], iconName: "square.grid.2x2")
+    ], iconName: "square.grid.2x2", commands: [
+        HUDCommand(id: "refresh", title: "Refresh Weather",
+                   help: "Fetch the latest weather forecast for every weather widget.",
+                   action: "refresh", keywords: ["weather", "forecast", "update"]),
+    ])
 
     let manifest: HUDManifest
     let server: HUDSocketServer
