@@ -6,6 +6,24 @@ All notable changes to widgetHUD are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- Command for MacHUD's search bar and Shortcuts page: Refresh Weather (`refresh`).
+
+### Changed
+- Adopted HUDKit contract 0.6 command metadata and shortcut handoff reporting (`HUDCommandHotKeys`).
+
+## [0.3.3] - 2026-11-14
+
+### Changed
+- Updated shared window handling with HUDKit 0.5.3.
+- widgetHUD provides clock and weather widgets. Calendar widgets are provided by calHUD,
+  which also has a calendar hover panel. widgetHUD does not request Calendar access.
+
+## [0.3.2] - 2026-11-14
+
+### Changed
+- Updated shared window handling with HUDKit 0.5.2.
+
 ## [0.3.1] - 2026-10-13
 
 ### Changed

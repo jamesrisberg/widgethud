@@ -40,7 +40,7 @@ final class ControlHostTests: XCTestCase {
         XCTAssertEqual(hello["app"] as? String, "xyz.machud.widgethud")
         XCTAssertTrue((hello["verbs"] as? [String])?.contains("widget") == true)
         let panels = hello["panels"] as? [[String: Any]] ?? []
-        XCTAssertEqual(panels.map { $0["id"] as? String }, ["clock", "weather", "calendar"])
+        XCTAssertEqual(panels.map { $0["id"] as? String }, ["clock", "weather"])
         XCTAssertTrue(panels.allSatisfy { $0["kind"] as? String == "widget" })
     }
 
@@ -81,8 +81,6 @@ final class ControlHostTests: XCTestCase {
         XCTAssertEqual(settings["timeZone"], .string("Tokyo"))
         let bad = call("widget", ["action": "update", "instance": "c", "settings": #"{"style": "sundial"}"#])
         XCTAssertEqual(bad["ok"] as? Bool, false)
-        let days = call("widget", ["action": "create", "instance": "k", "type": "calendar", "settings": #"{"daysAhead": 30}"#])
-        XCTAssertEqual(days["error"] as? String, "daysAhead must be at most 14")
     }
 
     func testSchemaAndSync() {
@@ -126,11 +124,50 @@ final class ControlHostTests: XCTestCase {
         XCTAssertEqual(call("action", ["name": "refresh"])["ok"] as? Bool, true)
         let status = call("action", ["name": "status"])
         XCTAssertEqual(status["ok"] as? Bool, true)
-        XCTAssertEqual((status["calendar"] as? [String: Any])?["access"] as? String, "granted")
+        XCTAssertNil(status["calendar"])
         XCTAssertEqual(call("action", ["name": "places"])["error"] as? String, "places needs query=<place>")
         let places = await callAsync("action", ["name": "places", "query": "Bergen, Norway"])
         XCTAssertEqual(places["ok"] as? Bool, true)
         XCTAssertEqual((places["best"] as? [String: Any])?["name"] as? String, "Bergen, Norway")
         XCTAssertEqual((call("action", ["name": "nope"])["error"] as? String)?.hasPrefix("unknown action nope"), true)
+    }
+
+    func testCommandHotKeysMatchesManifestAndReportsInHello() throws {
+        var chords: [HUDHotKey] = []
+        var nextID: UInt32 = 1
+        let registrar = HUDCommandHotKeys.Registrar(
+            register: { chord, _, _ in
+                chords.append(chord)
+                defer { nextID += 1 }
+                return nextID
+            },
+            unregister: { _ in }
+        )
+        let hostURL = FileManager.default.temporaryDirectory.appendingPathComponent("widgethud-host-\(UUID().uuidString).json")
+        defer { try? FileManager.default.removeItem(at: hostURL) }
+
+        let hotKeys = HUDCommandHotKeys(runner: HUDCommandRunner(router: host.router),
+                                        enabled: true, hostURL: hostURL,
+                                        isAlive: { _ in true }, registrar: registrar)
+        host.router.commandHotKeys = hotKeys
+        hotKeys.start()
+        defer { hotKeys.stop() }
+
+        let expectedChords = ControlHost.builtinManifest.usableCommands.compactMap { $0.hotkey?.canonical }
+        XCTAssertEqual(chords.map(\.canonical), expectedChords)
+        XCTAssertTrue(chords.isEmpty)
+
+        let hello = call("hello")
+        let state = try XCTUnwrap(HUDCommandHotKeys.State(reply: hello))
+        XCTAssertEqual(state.registered, [])
+        XCTAssertTrue(state.enabled)
+        XCTAssertFalse(state.hosted)
+
+        try HUDMenuHost(pid: getpid() + 1, bundleID: "com.jrisberg.machud", hostsMenus: true, hostsHotkeys: true)
+            .write(to: hostURL)
+        hotKeys.evaluate()
+        let hostedState = try XCTUnwrap(HUDCommandHotKeys.State(reply: call("hello")))
+        XCTAssertTrue(hostedState.hosted)
+        XCTAssertTrue(hostedState.hasReleased)
     }
 }
